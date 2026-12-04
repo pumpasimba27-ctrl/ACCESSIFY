@@ -1,4 +1,18 @@
+import 'dotenv/config';
+import tls from 'tls';
 import Database from 'better-sqlite3';
+
+// Trust Windows system root CAs automatically on Node 22/24+ when --use-system-ca is omitted
+if (
+  process.platform === 'win32' &&
+  !process.execArgv.includes('--use-system-ca') &&
+  typeof tls.getCACertificates === 'function' &&
+  typeof tls.setDefaultCACertificates === 'function'
+) {
+  try {
+    tls.setDefaultCACertificates([...tls.getCACertificates('default'), ...tls.getCACertificates('system')]);
+  } catch (_) { }
+}
 import { createClient } from '@libsql/client';
 import fs from 'fs';
 import path from 'path';
