@@ -555,14 +555,499 @@ Please provide more details about availability and ordering.`;
     }
   }
 
+  let bestSellingActiveIndex = 0;
+  let bestSellingFloatIndex = 0;
+  let bestSellingTargetFloat = 0;
+  let bestSellingVelocity = 0;
+  let bestSellingAnimRaf = null;
+  let bestSellingAnimLastTime = 0;
+  let bestSellingSuppressClickUntil = 0;
+  let bestSellingCarouselInitialized = false;
+  let bestSellingResizeRaf = null;
+  let bestSellingMetrics = {
+    wrapWidth: 390,
+    cardWidth: 250,
+    cardHeight: 410,
+    peekPx: 78,
+    stepPx: 155
+  };
+
+  function measureBestSellingMetrics() {
+    if (!el.bestSellingSliderWrap || !el.bestSellingTrack) return;
+    const cards = el.bestSellingTrack.querySelectorAll('.product-card');
+    if (cards.length === 0) return;
+
+    const activeCard = el.bestSellingTrack.querySelector('.product-card.is-active') || cards[0];
+    const wrapWidth = el.bestSellingSliderWrap.clientWidth || window.innerWidth || 390;
+    const cardWidth = activeCard.offsetWidth || (wrapWidth <= 768 ? 250 : 272);
+    const cardHeight = activeCard.offsetHeight || Math.round(cardWidth * 1.333 + 96);
+
+    const isMobile = wrapWidth <= 768;
+    const sideScale = 0.84;
+    const edgeMargin = isMobile ? Math.max(10, Math.round(wrapWidth * 0.032)) : 32;
+    const maxPeekForEdges = Math.max(
+      cardWidth * 0.30,
+      (wrapWidth / 2 - edgeMargin) - (cardWidth * sideScale) / 2
+    );
+    const peekPx = isMobile
+      ? Math.min(cardWidth * 0.48, maxPeekForEdges)
+      : Math.min(cardWidth * 0.62, maxPeekForEdges);
+    const stepPx = Math.max(115, cardWidth * 0.62);
+
+    bestSellingMetrics = { wrapWidth, cardWidth, cardHeight, peekPx, stepPx };
+
+    if (cardHeight > 0) {
+      el.bestSellingSliderWrap.style.height = `${cardHeight + 36}px`;
+    }
+  }
+
+  function renderBestSellingFrame(floatIdx = bestSellingFloatIndex) {
+    if (!el.bestSellingTrack) return;
+    const cards = Array.from(el.bestSellingTrack.querySelectorAll('.product-card'));
+    const n = cards.length;
+    if (n === 0) return;
+
+    const prevBtn = document.getElementById('best-selling-prev');
+    const nextBtn = document.getElementById('best-selling-next');
+    if (prevBtn) prevBtn.style.display = n > 1 ? '' : 'none';
+    if (nextBtn) nextBtn.style.display = n > 1 ? '' : 'none';
+
+    const { peekPx } = bestSellingMetrics;
+    const sideScale = 0.84;
+
+    cards.forEach((card, i) => {
+      let d = 0;
+      if (n > 1) {
+        d = ((i - floatIdx) % n + n) % n;
+        if (d > n / 2) d -= n;
+      }
+
+      const absD = Math.abs(d);
+      const xPx = absD <= 1
+        ? d * peekPx
+        : Math.sign(d) * (peekPx + (absD - 1) * peekPx * 0.42);
+      const scale = absD <= 1
+        ? (1 - (1 - sideScale) * absD)
+        : Math.max(0.70, sideScale - 0.14 * (absD - 1));
+      const cardOpacity = absD <= 1.25
+        ? 1
+        : Math.max(0, 1 - (absD - 1.25) / 0.55);
+      const dimOpacity = absD <= 1
+        ? (0.44 * absD)
+        : Math.min(0.72, 0.44 + 0.28 * (absD - 1));
+      const zIndex = Math.max(1, Math.round(30 - absD * 10));
+      const isVisible = absD <= 1.85;
+
+      card.style.transform = `translate3d(calc(-50% + ${xPx.toFixed(2)}px), -50%, 0) scale(${scale.toFixed(4)})`;
+      card.style.opacity = cardOpacity.toFixed(3);
+      card.style.zIndex = String(zIndex);
+      card.style.visibility = isVisible ? 'visible' : 'hidden';
+      card.style.pointerEvents = absD <= 1.25 ? 'auto' : 'none';
+
+      const dimEl = card.querySelector('.bs-card-dim');
+      if (dimEl) {
+        dimEl.style.opacity = dimOpacity.toFixed(3);
+      }
+
+      card.classList.toggle('is-active', absD < 0.35);
+      card.classList.toggle('is-prev', d <= -0.35 && d > -1.5);
+      card.classList.toggle('is-next', d >= 0.35 && d < 1.5);
+    });
+  }
+
+  function stopBestSellingSpring() {
+    if (bestSellingAnimRaf) {
+      cancelAnimationFrame(bestSellingAnimRaf);
+      bestSellingAnimRaf = null;
+    }
+    bestSellingVelocity = 0;
+  }
+
+  function stepBestSellingSpring(now) {
+    const dt = Math.min(0.032, Math.max(0.001, (now - bestSellingAnimLastTime) / 1000));
+    bestSellingAnimLastTime = now;
+
+    // Critically-damped smooth spring (zero overshoot, fluid deceleration)
+    const stiffness = 220;
+    const damping = 29;
+    const displacement = bestSellingFloatIndex - bestSellingTargetFloat;
+    const accel = -stiffness * displacement - damping * bestSellingVelocity;
+
+    bestSellingVelocity += accel * dt;
+    bestSellingFloatIndex += bestSellingVelocity * dt;
+
+    if (
+      Math.abs(bestSellingTargetFloat - bestSellingFloatIndex) < 0.0008 &&
+      Math.abs(bestSellingVelocity) < 0.004
+    ) {
+      bestSellingFloatIndex = bestSellingTargetFloat;
+      bestSellingVelocity = 0;
+      bestSellingAnimRaf = null;
+      renderBestSellingFrame(bestSellingFloatIndex);
+      return;
+    }
+
+    renderBestSellingFrame(bestSellingFloatIndex);
+    bestSellingAnimRaf = requestAnimationFrame(stepBestSellingSpring);
+  }
+
+  function animateBestSellingTo(targetFloat, { immediate = false, initialVelocity = 0 } = {}) {
+    if (!el.bestSellingTrack) return;
+    const cards = el.bestSellingTrack.querySelectorAll('.product-card');
+    const n = cards.length;
+    if (n === 0) return;
+
+    bestSellingTargetFloat = targetFloat;
+    bestSellingActiveIndex = ((Math.round(targetFloat) % n) + n) % n;
+
+    if (immediate) {
+      stopBestSellingSpring();
+      bestSellingFloatIndex = targetFloat;
+      renderBestSellingFrame(bestSellingFloatIndex);
+      return;
+    }
+
+    bestSellingVelocity = Math.max(-4.5, Math.min(4.5, initialVelocity));
+    if (!bestSellingAnimRaf) {
+      bestSellingAnimLastTime = performance.now();
+      bestSellingAnimRaf = requestAnimationFrame(stepBestSellingSpring);
+    }
+  }
+
+  function goToBestSelling(targetIndex, { immediate = false, initialVelocity = 0 } = {}) {
+    if (!el.bestSellingTrack) return;
+    const cards = el.bestSellingTrack.querySelectorAll('.product-card');
+    const n = cards.length;
+    if (n === 0) return;
+
+    if (immediate) {
+      const normalized = ((targetIndex % n) + n) % n;
+      animateBestSellingTo(normalized, { immediate: true });
+      return;
+    }
+
+    // Choose shortest wrapped step from current float position for continuous motion
+    const currentRounded = Math.round(bestSellingFloatIndex);
+    const currentMod = ((currentRounded % n) + n) % n;
+    const targetMod = ((targetIndex % n) + n) % n;
+    let delta = targetMod - currentMod;
+    if (delta > n / 2) delta -= n;
+    if (delta < -n / 2) delta += n;
+
+    animateBestSellingTo(currentRounded + delta, { immediate: false, initialVelocity });
+  }
+
+  function initBestSellingCarousel() {
+    if (bestSellingCarouselInitialized || !el.bestSellingSliderWrap || !el.bestSellingTrack) return;
+    bestSellingCarouselInitialized = true;
+
+    const wrap = el.bestSellingSliderWrap;
+    const prevBtn = document.getElementById('best-selling-prev');
+    const nextBtn = document.getElementById('best-selling-next');
+
+    prevBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      animateBestSellingTo(Math.round(bestSellingTargetFloat) - 1);
+    });
+
+    nextBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      animateBestSellingTo(Math.round(bestSellingTargetFloat) + 1);
+    });
+
+    // Click delegation: side peeking cards glide to center; active center card opens PDP
+    el.bestSellingTrack.addEventListener('click', (e) => {
+      const card = e.target.closest('.product-card');
+      if (!card) return;
+      e.preventDefault();
+
+      if (Date.now() < bestSellingSuppressClickUntil) return;
+
+      const cards = Array.from(el.bestSellingTrack.querySelectorAll('.product-card'));
+      const clickedIdx = cards.indexOf(card);
+      if (clickedIdx === -1) return;
+
+      const n = cards.length;
+      if (n > 1 && clickedIdx !== bestSellingActiveIndex) {
+        goToBestSelling(clickedIdx);
+        return;
+      }
+
+      const id = card.getAttribute('data-id');
+      const prod = allProducts.find(p => String(p.id) === String(id)) ||
+        bestSellingProducts.find(p => String(p.id) === String(id));
+      if (prod) {
+        openPdpModal(prod);
+      }
+    }, { passive: false });
+
+    // Mobile Touch Swipe with Vertical-Scroll Protection, Live Finger Tracking & Momentum
+    let touchActive = false;
+    let startX = 0;
+    let startY = 0;
+    let dragStartFloat = 0;
+    let currentDx = 0;
+    let gestureLocked = null; // 'horizontal' | 'vertical' | null
+    let touchSamples = [];
+    let dragRaf = null;
+
+    function pushTouchSample(x, t) {
+      touchSamples.push({ x, t });
+      if (touchSamples.length > 6) touchSamples.shift();
+    }
+
+    function computeReleaseVelocityPxPerMs() {
+      const now = performance.now();
+      const recent = touchSamples.filter(s => now - s.t <= 95);
+      if (recent.length < 2) return 0;
+      const first = recent[0];
+      const last = recent[recent.length - 1];
+      const dt = Math.max(8, last.t - first.t);
+      return (last.x - first.x) / dt;
+    }
+
+    wrap.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const cards = el.bestSellingTrack.querySelectorAll('.product-card');
+      if (cards.length <= 1) return;
+
+      // Catch the carousel seamlessly at its exact current glide position
+      stopBestSellingSpring();
+      measureBestSellingMetrics();
+
+      touchActive = true;
+      gestureLocked = null;
+      currentDx = 0;
+      dragStartFloat = bestSellingFloatIndex;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      touchSamples = [{ x: startX, t: performance.now() }];
+    }, { passive: true });
+
+    wrap.addEventListener('touchmove', (e) => {
+      if (!touchActive || e.touches.length !== 1) return;
+
+      const x = e.touches[0].clientX;
+      const y = e.touches[0].clientY;
+      const dx = x - startX;
+      const dy = y - startY;
+
+      if (!gestureLocked) {
+        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.1) {
+          gestureLocked = 'vertical';
+          touchActive = false;
+          return;
+        }
+        gestureLocked = 'horizontal';
+      }
+
+      if (gestureLocked !== 'horizontal') return;
+      if (e.cancelable) e.preventDefault();
+
+      currentDx = dx;
+      pushTouchSample(x, performance.now());
+
+      if (!dragRaf) {
+        dragRaf = requestAnimationFrame(() => {
+          dragRaf = null;
+          if (!touchActive) return;
+          const dragDelta = Math.max(-1.25, Math.min(1.25, currentDx / bestSellingMetrics.stepPx));
+          bestSellingFloatIndex = dragStartFloat - dragDelta;
+          renderBestSellingFrame(bestSellingFloatIndex);
+        });
+      }
+    }, { passive: false });
+
+    function finishTouch() {
+      if (!touchActive) return;
+      touchActive = false;
+      if (dragRaf) {
+        cancelAnimationFrame(dragRaf);
+        dragRaf = null;
+      }
+
+      if (gestureLocked === 'horizontal') {
+        const vx = computeReleaseVelocityPxPerMs();
+        const stepPx = bestSellingMetrics.stepPx;
+        const threshold = Math.min(38, stepPx * 0.22);
+        const baseIndex = Math.round(dragStartFloat);
+
+        let targetFloat = Math.round(bestSellingFloatIndex);
+        if (currentDx < -threshold || vx < -0.24) {
+          targetFloat = baseIndex + 1;
+        } else if (currentDx > threshold || vx > 0.24) {
+          targetFloat = baseIndex - 1;
+        }
+
+        const initialVelocity = (-vx * 1000) / stepPx;
+        bestSellingSuppressClickUntil = Date.now() + 340;
+        animateBestSellingTo(targetFloat, { initialVelocity });
+      }
+      gestureLocked = null;
+    }
+
+    wrap.addEventListener('touchend', finishTouch, { passive: true });
+    wrap.addEventListener('touchcancel', finishTouch, { passive: true });
+
+    // Desktop Mouse Drag Support
+    let mouseDown = false;
+    let mouseHasDragged = false;
+    let mouseStartX = 0;
+    let mouseDragStartFloat = 0;
+    let mouseDx = 0;
+    let mouseSamples = [];
+    let mouseRaf = null;
+
+    wrap.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || e.target.closest('.bs-carousel-nav')) return;
+      const cards = el.bestSellingTrack.querySelectorAll('.product-card');
+      if (cards.length <= 1) return;
+
+      stopBestSellingSpring();
+      measureBestSellingMetrics();
+
+      mouseDown = true;
+      mouseHasDragged = false;
+      mouseDx = 0;
+      mouseDragStartFloat = bestSellingFloatIndex;
+      mouseStartX = e.clientX;
+      mouseSamples = [{ x: mouseStartX, t: performance.now() }];
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseDown) return;
+      const dx = e.clientX - mouseStartX;
+      if (!mouseHasDragged && Math.abs(dx) > 6) {
+        mouseHasDragged = true;
+        wrap.classList.add('is-dragging');
+      }
+      if (!mouseHasDragged) return;
+
+      mouseDx = dx;
+      mouseSamples.push({ x: e.clientX, t: performance.now() });
+      if (mouseSamples.length > 6) mouseSamples.shift();
+
+      if (!mouseRaf) {
+        mouseRaf = requestAnimationFrame(() => {
+          mouseRaf = null;
+          if (!mouseDown) return;
+          const dragDelta = Math.max(-1.25, Math.min(1.25, mouseDx / bestSellingMetrics.stepPx));
+          bestSellingFloatIndex = mouseDragStartFloat - dragDelta;
+          renderBestSellingFrame(bestSellingFloatIndex);
+        });
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!mouseDown) return;
+      mouseDown = false;
+      wrap.classList.remove('is-dragging');
+      if (mouseRaf) {
+        cancelAnimationFrame(mouseRaf);
+        mouseRaf = null;
+      }
+
+      if (mouseHasDragged) {
+        const now = performance.now();
+        const recent = mouseSamples.filter(s => now - s.t <= 95);
+        let vx = 0;
+        if (recent.length >= 2) {
+          const dt = Math.max(8, recent[recent.length - 1].t - recent[0].t);
+          vx = (recent[recent.length - 1].x - recent[0].x) / dt;
+        }
+
+        const stepPx = bestSellingMetrics.stepPx;
+        const threshold = Math.min(44, stepPx * 0.24);
+        const baseIndex = Math.round(mouseDragStartFloat);
+
+        let targetFloat = Math.round(bestSellingFloatIndex);
+        if (mouseDx < -threshold || vx < -0.25) {
+          targetFloat = baseIndex + 1;
+        } else if (mouseDx > threshold || vx > 0.25) {
+          targetFloat = baseIndex - 1;
+        }
+
+        const initialVelocity = (-vx * 1000) / stepPx;
+        bestSellingSuppressClickUntil = Date.now() + 280;
+        animateBestSellingTo(targetFloat, { initialVelocity });
+      }
+    });
+
+    // Horizontal trackpad wheel support (ignores vertical scroll)
+    let wheelCooldownUntil = 0;
+    wrap.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.2 && Math.abs(e.deltaX) > 14) {
+        e.preventDefault();
+        const now = Date.now();
+        if (now < wheelCooldownUntil) return;
+        wheelCooldownUntil = now + 320;
+        animateBestSellingTo(Math.round(bestSellingTargetFloat) + (e.deltaX > 0 ? 1 : -1));
+      }
+    }, { passive: false });
+
+    // Responsive height & position sync on resize and font load
+    window.addEventListener('resize', () => {
+      if (bestSellingResizeRaf) cancelAnimationFrame(bestSellingResizeRaf);
+      bestSellingResizeRaf = requestAnimationFrame(() => {
+        bestSellingResizeRaf = null;
+        measureBestSellingMetrics();
+        renderBestSellingFrame(bestSellingFloatIndex);
+      });
+    }, { passive: true });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        measureBestSellingMetrics();
+        renderBestSellingFrame(bestSellingFloatIndex);
+      }).catch(() => { });
+    }
+
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        measureBestSellingMetrics();
+        renderBestSellingFrame(bestSellingFloatIndex);
+      });
+      ro.observe(el.bestSellingSliderWrap);
+    }
+  }
+
   function renderBestSellingSlider(products) {
     if (!el.bestSellingTrack) return;
-    let html = '';
-    products.forEach((p, idx) => {
-      html += createProductCardHtml(p, idx);
+
+    const prevIds = Array.from(el.bestSellingTrack.querySelectorAll('.product-card:not(.skeleton-card)'))
+      .map(c => c.getAttribute('data-id'));
+    const nextIds = products.map(p => String(p.id));
+    const isSameList = prevIds.length === nextIds.length && prevIds.every((id, i) => id === nextIds[i]);
+
+    if (!isSameList) {
+      let html = '';
+      products.forEach((p, idx) => {
+        html += createProductCardHtml(p, idx);
+      });
+      el.bestSellingTrack.innerHTML = html;
+      el.bestSellingTrack.querySelectorAll('.product-card').forEach(card => {
+        if (!card.querySelector('.bs-card-dim')) {
+          const dim = document.createElement('div');
+          dim.className = 'bs-card-dim';
+          dim.setAttribute('aria-hidden', 'true');
+          card.appendChild(dim);
+        }
+      });
+      if (bestSellingActiveIndex >= products.length) {
+        bestSellingActiveIndex = 0;
+      }
+      bestSellingFloatIndex = bestSellingActiveIndex;
+      bestSellingTargetFloat = bestSellingActiveIndex;
+    }
+
+    initBestSellingCarousel();
+    measureBestSellingMetrics();
+    renderBestSellingFrame(bestSellingFloatIndex);
+    requestAnimationFrame(() => {
+      measureBestSellingMetrics();
+      renderBestSellingFrame(bestSellingFloatIndex);
     });
-    el.bestSellingTrack.innerHTML = html;
-    attachCardListeners(el.bestSellingTrack);
   }
 
   // -------------------------------------------------------------

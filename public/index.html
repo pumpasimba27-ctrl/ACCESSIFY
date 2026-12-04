@@ -342,52 +342,56 @@
   </nav>
 
   <!-- =======================================================================
-       7. BEST SELLERS (HORIZONTAL SWIPEABLE ROW)
+       7. BEST SELLERS (LAYERED HORIZONTAL SWIPEABLE CAROUSEL)
        ======================================================================= -->
   <section class="best-selling-section" id="best-selling-section" aria-label="Best Sellers">
     <div class="container">
       <div class="best-selling-header-row">
         <h3 class="best-selling-heading">BEST SELLERS</h3>
       </div>
+    </div>
 
-      <!-- Horizontal Swipeable Products Row -->
-      <div class="best-selling-slider-wrap" id="best-selling-slider-wrap">
-        <div class="best-selling-slider-track" id="best-selling-track" role="region" aria-label="Best sellers carousel">
-          <!-- Initial fast skeleton placeholders for instant perceived speed -->
-          <div class="product-card skeleton-card" aria-hidden="true">
-            <div class="skeleton-figure skeleton-shimmer"></div>
-            <div class="skeleton-info">
-              <div class="skeleton-bar skeleton-bar-sm skeleton-shimmer"></div>
-              <div class="skeleton-bar skeleton-bar-md skeleton-shimmer"></div>
-              <div class="skeleton-bar skeleton-bar-price skeleton-shimmer"></div>
-            </div>
+    <!-- Full-Bleed Layered Horizontal Swipeable Products Carousel -->
+    <div class="best-selling-slider-wrap" id="best-selling-slider-wrap">
+      <div class="best-selling-slider-track" id="best-selling-track" role="region" aria-label="Best sellers carousel">
+        <!-- Initial fast skeleton placeholders for instant perceived speed -->
+        <div class="product-card skeleton-card is-active" aria-hidden="true">
+          <div class="skeleton-figure skeleton-shimmer"></div>
+          <div class="skeleton-info">
+            <div class="skeleton-bar skeleton-bar-sm skeleton-shimmer"></div>
+            <div class="skeleton-bar skeleton-bar-md skeleton-shimmer"></div>
+            <div class="skeleton-bar skeleton-bar-price skeleton-shimmer"></div>
           </div>
-          <div class="product-card skeleton-card" aria-hidden="true">
-            <div class="skeleton-figure skeleton-shimmer"></div>
-            <div class="skeleton-info">
-              <div class="skeleton-bar skeleton-bar-sm skeleton-shimmer"></div>
-              <div class="skeleton-bar skeleton-bar-md skeleton-shimmer"></div>
-              <div class="skeleton-bar skeleton-bar-price skeleton-shimmer"></div>
-            </div>
+        </div>
+        <div class="product-card skeleton-card is-next" aria-hidden="true">
+          <div class="skeleton-figure skeleton-shimmer"></div>
+          <div class="skeleton-info">
+            <div class="skeleton-bar skeleton-bar-sm skeleton-shimmer"></div>
+            <div class="skeleton-bar skeleton-bar-md skeleton-shimmer"></div>
+            <div class="skeleton-bar skeleton-bar-price skeleton-shimmer"></div>
           </div>
-          <div class="product-card skeleton-card" aria-hidden="true">
-            <div class="skeleton-figure skeleton-shimmer"></div>
-            <div class="skeleton-info">
-              <div class="skeleton-bar skeleton-bar-sm skeleton-shimmer"></div>
-              <div class="skeleton-bar skeleton-bar-md skeleton-shimmer"></div>
-              <div class="skeleton-bar skeleton-bar-price skeleton-shimmer"></div>
-            </div>
-          </div>
-          <div class="product-card skeleton-card" aria-hidden="true">
-            <div class="skeleton-figure skeleton-shimmer"></div>
-            <div class="skeleton-info">
-              <div class="skeleton-bar skeleton-bar-sm skeleton-shimmer"></div>
-              <div class="skeleton-bar skeleton-bar-md skeleton-shimmer"></div>
-              <div class="skeleton-bar skeleton-bar-price skeleton-shimmer"></div>
-            </div>
+        </div>
+        <div class="product-card skeleton-card is-prev" aria-hidden="true">
+          <div class="skeleton-figure skeleton-shimmer"></div>
+          <div class="skeleton-info">
+            <div class="skeleton-bar skeleton-bar-sm skeleton-shimmer"></div>
+            <div class="skeleton-bar skeleton-bar-md skeleton-shimmer"></div>
+            <div class="skeleton-bar skeleton-bar-price skeleton-shimmer"></div>
           </div>
         </div>
       </div>
+
+      <!-- Desktop Navigation Chevrons (hidden on mobile) -->
+      <button type="button" class="bs-carousel-nav bs-prev-btn" id="best-selling-prev" aria-label="Previous Best Seller">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="bs-carousel-nav bs-next-btn" id="best-selling-next" aria-label="Next Best Seller">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
     </div>
   </section>
 
