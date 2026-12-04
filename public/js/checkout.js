@@ -101,6 +101,14 @@
     btnGotoStep3: document.getElementById('btn-goto-step-3'),
     btnP2Text: document.getElementById('btn-p2-text'),
     btnP2Spinner: document.getElementById('btn-p2-spinner'),
+    p2SummaryToggle: document.getElementById('p2-summary-toggle'),
+    paySummaryCard: document.getElementById('pay-summary-card'),
+    p2SummaryHeaderTotal: document.getElementById('p2-summary-header-total'),
+    p2UpiHeaderTotal: document.getElementById('p2-upi-header-total'),
+    p2DeliverName: document.getElementById('p2-deliver-name'),
+    p2DeliverAddress: document.getElementById('p2-deliver-address'),
+    p2DeliverPhone: document.getElementById('p2-deliver-phone'),
+    p2ChangeAddressBtn: document.getElementById('p2-change-address-btn'),
 
     // Page 3: WhatsApp Submission
     waOrderIdBadge: document.getElementById('wa-order-id-badge'),
@@ -382,6 +390,7 @@
     if (el.viewPage2) el.viewPage2.style.display = viewId === 'step-2' ? 'block' : 'none';
     if (el.viewPage3) el.viewPage3.style.display = viewId === 'step-3' ? 'block' : 'none';
     if (el.viewPage4) el.viewPage4.style.display = viewId === 'step-4' ? 'block' : 'none';
+    document.body.classList.toggle('payment-light-mode', viewId === 'step-2');
   }
 
   function updateProgressIndicator(step) {
@@ -427,7 +436,7 @@
         e.preventDefault();
         goToStep(1);
       };
-      el.navBackText.textContent = '← Back to Address';
+      el.navBackText.textContent = 'Back';
     } else if (step === 3) {
       el.navBackBtn.setAttribute('href', 'javascript:void(0)');
       el.navBackBtn.onclick = (e) => {
@@ -557,13 +566,28 @@
     const grandTotal = getGrandTotal();
     const count = getCartItemsCount();
 
+    const totalText = `₹${grandTotal.toLocaleString('en-IN')}`;
     if (el.calcItemsCount) el.calcItemsCount.textContent = `${count} ${count === 1 ? 'piece' : 'pieces'}`;
     if (el.calcSubtotalVal) el.calcSubtotalVal.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
     if (el.calcDeliveryVal) el.calcDeliveryVal.textContent = `₹${DEFAULT_DELIVERY_CHARGE}`;
-    if (el.calcTotalVal) el.calcTotalVal.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
-    if (el.qrAmountDisplay) el.qrAmountDisplay.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+    if (el.calcTotalVal) el.calcTotalVal.textContent = totalText;
+    if (el.qrAmountDisplay) el.qrAmountDisplay.textContent = totalText;
     if (el.p2UpiIdDisplay) el.p2UpiIdDisplay.textContent = OFFICIAL_UPI_ID;
-    if (el.p2TotalAmtDisplay) el.p2TotalAmtDisplay.textContent = `₹${grandTotal.toLocaleString('en-IN')}`;
+    if (el.p2TotalAmtDisplay) el.p2TotalAmtDisplay.textContent = totalText;
+    if (el.p2SummaryHeaderTotal) el.p2SummaryHeaderTotal.textContent = totalText;
+    if (el.p2UpiHeaderTotal) el.p2UpiHeaderTotal.textContent = totalText;
+
+    // Populate saved delivery recipient card on Payment page
+    const cust = getCustomerFormData();
+    if (el.p2DeliverName) {
+      el.p2DeliverName.textContent = cust.name ? `Deliver To ${cust.name}` : 'Delivery Address';
+    }
+    if (el.p2DeliverAddress) {
+      el.p2DeliverAddress.textContent = formatFullAddress(cust);
+    }
+    if (el.p2DeliverPhone) {
+      el.p2DeliverPhone.textContent = cust.phone ? `+91 ${cust.phone}` : '';
+    }
 
     // Update dynamic UPI QR Code with exact total amount pre-filled
     if (el.checkoutQrImg) {
@@ -576,10 +600,13 @@
     }
 
     // Mobile UPI Intent Deep Link (NPCI specification with unencoded '@' in pa for banking apps)
+    const upiUrl = `upi://pay?pa=${OFFICIAL_UPI_ID}&pn=${encodeURIComponent(OFFICIAL_ACCOUNT_NAME)}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent('ACCESSIFY Order')}`;
     if (el.btnUpiIntent) {
-      const upiUrl = `upi://pay?pa=${OFFICIAL_UPI_ID}&pn=${encodeURIComponent(OFFICIAL_ACCOUNT_NAME)}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent('ACCESSIFY Order')}`;
       el.btnUpiIntent.setAttribute('href', upiUrl);
     }
+    document.querySelectorAll('[data-upi-app-link]').forEach(link => {
+      link.setAttribute('href', upiUrl);
+    });
   }
 
   function setupScreenshotHandlers() {
@@ -1073,6 +1100,20 @@
       el.btnBackToStep1.addEventListener('click', (e) => {
         e.preventDefault();
         goToStep(1);
+      });
+    }
+
+    if (el.p2ChangeAddressBtn) {
+      el.p2ChangeAddressBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        goToStep(1);
+      });
+    }
+
+    if (el.p2SummaryToggle && el.paySummaryCard) {
+      el.p2SummaryToggle.addEventListener('click', () => {
+        const collapsed = el.paySummaryCard.classList.toggle('is-collapsed');
+        el.p2SummaryToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
       });
     }
 

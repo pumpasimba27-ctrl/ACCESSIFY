@@ -27,7 +27,7 @@
     rel="stylesheet">
 
   <!-- Checkout Stylesheet -->
-  <link rel="stylesheet" href="/css/checkout.css?v=2.0">
+  <link rel="stylesheet" href="/css/checkout.css?v=3.0">
 </head>
 
 <body>
@@ -337,52 +337,187 @@
       <!-- ===================================================================
            PAGE 2 OF 4 — PAYMENT
            =================================================================== -->
-      <section class="checkout-view" id="view-page-2" style="display: none;">
-        <div class="checkout-card">
-          <div class="card-header">
-            <div class="step-indicator-badge">2 of 4 — Payment</div>
-            <h1 class="card-title">PAYMENT & SCREENSHOT</h1>
-            <p class="card-subtitle">Pay securely using UPI and upload your transaction screenshot.</p>
+      <section class="checkout-view pay-view-shell" id="view-page-2" style="display: none;">
+        <div class="pay-secured-strip">
+          <div class="pay-secured-brand">
+            <span class="pay-brand-monogram">ACCESSIFY</span>
           </div>
+          <div class="pay-secured-pill">
+            <span>100% Secured Payment</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/>
+            </svg>
+          </div>
+        </div>
 
-          <!-- Alert error banner -->
-          <div class="checkout-alert-error" id="alert-error-page-2" style="display: none;" role="alert"></div>
+        <!-- Alert error banner -->
+        <div class="checkout-alert-error pay-alert-error" id="alert-error-page-2" style="display: none;" role="alert"></div>
 
-          <!-- Price Calculation Breakdown Card -->
-          <div class="payment-calc-card">
-            <div class="calc-row">
-              <span class="calc-label">Product Subtotal (<span id="calc-items-count">0 pieces</span>)</span>
-              <span class="calc-val" id="calc-subtotal-val">₹0</span>
-            </div>
-            <div class="calc-row">
-              <span class="calc-label">Delivery Charge (Pan-India Express)</span>
-              <span class="calc-val highlight" id="calc-delivery-val">₹99</span>
-            </div>
-            <div class="calc-row total-row">
-              <div>
-                <span class="calc-total-label">TOTAL PAYABLE AMOUNT</span>
-                <span class="calc-total-note">₹99 delivery added only once per order</span>
+        <!-- DELIVERY DETAILS LABEL -->
+        <div class="pay-section-eyebrow">DELIVERY DETAILS</div>
+
+        <!-- Expandable Order Summary Card -->
+        <div class="pay-card pay-summary-card" id="pay-summary-card">
+          <button type="button" class="pay-summary-toggle" id="p2-summary-toggle" aria-expanded="true"
+            aria-controls="p2-summary-body">
+            <div class="pay-summary-left">
+              <span class="pay-summary-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+              </span>
+              <div class="pay-summary-title-col">
+                <span class="pay-summary-heading">Order Summary</span>
+                <span class="pay-summary-pill" id="calc-items-count">0 pieces</span>
               </div>
-              <span class="calc-total-val" id="calc-total-val">₹0</span>
+            </div>
+            <div class="pay-summary-right">
+              <span class="pay-summary-total" id="p2-summary-header-total">₹0</span>
+              <svg class="pay-summary-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </button>
+
+          <div class="pay-summary-body" id="p2-summary-body">
+            <div class="payment-calc-card pay-calc-breakdown">
+              <div class="calc-row">
+                <span class="calc-label">Product Subtotal</span>
+                <span class="calc-val" id="calc-subtotal-val">₹0</span>
+              </div>
+              <div class="calc-row">
+                <span class="calc-label">Delivery Charge (Pan-India Express)</span>
+                <span class="calc-val highlight" id="calc-delivery-val">₹99</span>
+              </div>
+              <div class="calc-row total-row">
+                <div>
+                  <span class="calc-total-label">Total Payable Amount</span>
+                  <span class="calc-total-note">₹99 delivery added only once per order</span>
+                </div>
+                <span class="calc-total-val" id="calc-total-val">₹0</span>
+              </div>
             </div>
           </div>
+        </div>
 
-          <!-- Mobile UPI Intent Pay Button -->
-          <div class="upi-intent-block">
-            <a href="#" class="btn-upi-mobile" id="btn-upi-intent">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        <!-- Concise Delivery Address Card -->
+        <div class="pay-card pay-deliver-card">
+          <div class="pay-deliver-main">
+            <span class="pay-deliver-pin" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
               </svg>
-              <span>PAY USING UPI APP ON MOBILE</span>
-            </a>
-            <span class="upi-intent-sub">Opens Google Pay, PhonePe, Paytm, or CRED directly</span>
+            </span>
+            <div class="pay-deliver-text">
+              <div class="pay-deliver-name" id="p2-deliver-name">Deliver To Customer</div>
+              <div class="pay-deliver-addr" id="p2-deliver-address">Delivery address saved from Step 1</div>
+              <div class="pay-deliver-phone" id="p2-deliver-phone"></div>
+            </div>
+            <button type="button" class="pay-change-btn" id="p2-change-address-btn">Change</button>
+          </div>
+        </div>
+
+        <!-- PAYMENT OPTIONS LABEL -->
+        <div class="pay-section-eyebrow">PAYMENT OPTIONS</div>
+
+        <!-- Prominent UPI Payment Card (Inspired by Reference) -->
+        <div class="pay-card pay-upi-card">
+          <div class="pay-upi-header">
+            <div class="pay-upi-title-group">
+              <span class="pay-upi-logo-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 4L14 12L5 20V4Z" fill="#111827"/>
+                  <path d="M11 4L20 12L11 20V16.2L15.8 12L11 7.8V4Z" fill="#6b7280"/>
+                </svg>
+              </span>
+              <span class="pay-upi-heading">UPI</span>
+            </div>
+            <span class="pay-upi-amount" id="p2-upi-header-total">₹0</span>
           </div>
 
-          <!-- Official UPI Payment Details Box -->
+          <!-- Horizontally Arranged Supported UPI App Cards -->
+          <div class="pay-upi-apps-row">
+            <a href="#" class="pay-upi-app-tile tile-phonepe" data-upi-app-link aria-label="Pay via PhonePe">
+              <span class="upi-app-circle circle-phonepe" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M7.5 6.8h9.2v2.1H14v8.6h-2.2v-2.6c-.4.12-.85.18-1.35.18-1.85 0-3.15-1.15-3.15-3.1V8.9H6.2V6.8h1.3zm2.1 2.1v2.9c0 .95.55 1.48 1.38 1.48.32 0 .6-.06.82-.16V8.9H9.6z" fill="#ffffff"/>
+                  <path d="M12.2 4.3c1.05 0 2.02.45 2.7 1.28l-1.42 1.2c-.35-.44-.8-.66-1.3-.66-.48 0-.9.18-1.22.52L9.65 5.42C10.32 4.7 11.2 4.3 12.2 4.3z" fill="#ffffff"/>
+                </svg>
+              </span>
+              <span class="upi-app-name">PhonePe</span>
+            </a>
+
+            <a href="#" class="pay-upi-app-tile tile-gpay" data-upi-app-link aria-label="Pay via Google Pay">
+              <span class="upi-app-circle circle-white" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M21.35 11.1H12v3.73h5.35c-.46 2.38-2.61 3.74-5.35 3.74a6.27 6.27 0 0 1 0-12.54c1.59 0 3.01.59 4.1 1.56l2.77-2.77A10.17 10.17 0 0 0 12 2a10 10 0 1 0 10 10c0-.66-.07-1.29-.19-1.9z" fill="#4285F4"/>
+                  <path d="M3.15 7.35l3.11 2.28A6.27 6.27 0 0 1 12 5.73c1.59 0 3.01.59 4.1 1.56l2.77-2.77A10.17 10.17 0 0 0 12 2a9.98 9.98 0 0 0-8.85 5.35z" fill="#EA4335"/>
+                  <path d="M12 22a9.93 9.93 0 0 0 6.72-2.6l-3.1-2.61c-.9.61-2.06.98-3.62.98-2.72 0-5.04-1.83-5.87-4.3l-3.16 2.44A9.99 9.99 0 0 0 12 22z" fill="#34A853"/>
+                  <path d="M21.81 10.1H12v3.73h5.35a5.4 5.4 0 0 1-1.73 2.96l3.1 2.61C20.54 17.71 22 15.17 22 12c0-.66-.07-1.29-.19-1.9z" fill="#FBBC05"/>
+                </svg>
+              </span>
+              <span class="upi-app-name">G Pay</span>
+            </a>
+
+            <a href="#" class="pay-upi-app-tile tile-paytm" data-upi-app-link aria-label="Pay via Paytm">
+              <span class="upi-app-circle circle-white" aria-hidden="true">
+                <span class="paytm-badge">
+                  <span class="paytm-top">paytm</span>
+                  <span class="paytm-sub">UPI</span>
+                </span>
+              </span>
+              <span class="upi-app-name">Paytm</span>
+            </a>
+
+            <a href="#" class="pay-upi-app-tile tile-other" data-upi-app-link aria-label="Pay via Other UPI App">
+              <span class="upi-app-circle circle-other" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </span>
+              <span class="upi-app-name">Other UPI</span>
+            </a>
+          </div>
+
+          <!-- Functional All UPI Apps Intent Row (Preserves #btn-upi-intent) -->
+          <a href="#" class="pay-all-upi-btn" id="btn-upi-intent">
+            <span>All UPI Apps — Pay Using UPI App</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <!-- Existing Official ACCESSIFY QR Code & UPI ID Card -->
+        <div class="pay-card upi-qr-display-card">
+          <div class="qr-heading">
+            <span>SCAN &amp; PAY USING ANY UPI APP</span>
+          </div>
+          <div class="qr-frame-box">
+            <img src="/api/upi-qr" alt="ACCESSIFY UPI Payment QR Code" id="checkout-qr-img"
+              class="checkout-qr-img" loading="eager" onerror="this.src='/assets/images/accessify-upi-payment-qr.png'">
+          </div>
+          <div class="qr-amount-pill">
+            <span>Payable Amount:</span>
+            <strong id="qr-amount-display">₹0</strong>
+          </div>
+          <p class="qr-helper-text">
+            Scan with Google Pay, PhonePe, Paytm, BHIM, or any UPI app. Once paid, upload your screenshot below.
+          </p>
+
+          <!-- Official UPI ID & Copy Actions -->
           <div class="upi-details-card">
             <div class="upi-meta-table">
               <div class="upi-meta-row">
-                <span class="upi-field-label">Pay to</span>
+                <span class="upi-field-label">Pay To</span>
                 <span class="upi-field-value strong-val">ACCESSIFY</span>
               </div>
               <div class="upi-meta-row upi-id-line">
@@ -390,7 +525,7 @@
                 <div class="upi-id-action-wrap">
                   <span class="upi-field-value upi-id-highlight" id="p2-upi-id-display">renjudinob@okaxis</span>
                   <button type="button" class="btn-copy-chip" id="btn-copy-upi" aria-label="Copy UPI ID" title="Copy UPI ID">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                     </svg>
@@ -398,17 +533,14 @@
                   </button>
                 </div>
               </div>
-              <div class="upi-meta-row">
-                <span class="upi-field-label">Delivery Charge</span>
-                <span class="upi-field-value delivery-charge-val">₹99 <span class="upi-subnote">(Pan-India)</span></span>
-              </div>
               <div class="upi-meta-row total-highlight-row">
                 <span class="upi-field-label total-label-text">Total Amount</span>
                 <div class="upi-amt-action-wrap">
                   <span class="upi-field-value total-val" id="p2-total-amt-display">₹0</span>
                   <button type="button" class="btn-copy-chip" id="btn-copy-amt" aria-label="Copy Amount" title="Copy Amount">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M6 3h12l4 6-10 13L2 9z"></path>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                     </svg>
                     <span>Copy Amount</span>
                   </button>
@@ -416,103 +548,85 @@
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- Centered QR Code Payment Display -->
-          <div class="upi-qr-display-card">
-            <div class="qr-heading">
-              <span>SCAN QR TO PAY WITH ANY UPI APP</span>
-            </div>
-            <div class="qr-frame-box">
-              <img src="/api/upi-qr" alt="ACCESSIFY UPI Payment QR Code" id="checkout-qr-img"
-                class="checkout-qr-img" loading="eager" onerror="this.src='/assets/images/accessify-upi-payment-qr.png'">
-            </div>
-            <div class="qr-amount-pill">
-              <span>Payable Amount:</span>
-              <strong id="qr-amount-display">₹0</strong>
-            </div>
-            <p class="qr-helper-text">
-              Scan with Google Pay, PhonePe, Paytm, BHIM, or any UPI app. Once paid, upload your screenshot below.
-            </p>
+        <!-- Payment Screenshot Upload Card (Mandatory) -->
+        <div class="pay-card screenshot-upload-card" id="screenshot-section">
+          <div class="screenshot-header">
+            <h2 class="screenshot-title">UPLOAD PAYMENT SCREENSHOT <span class="req">*</span></h2>
+            <p class="screenshot-sub">Upload your UPI payment confirmation screenshot to complete your order.</p>
           </div>
 
-          <!-- Payment Screenshot Upload Section (Mandatory) -->
-          <div class="screenshot-upload-card" id="screenshot-section">
-            <div class="screenshot-header">
-              <h2 class="screenshot-title">PAYMENT SCREENSHOT <span class="req">*</span></h2>
-              <p class="screenshot-sub">Attach your transaction receipt to proceed to WhatsApp order submission.</p>
-            </div>
-
-            <!-- Upload Dropzone -->
-            <div class="screenshot-dropzone" id="screenshot-dropzone" role="button" tabindex="0"
-              aria-label="Upload payment screenshot">
-              <input type="file" id="screenshot-input"
-                accept="image/*,image/jpeg,image/png,image/webp,image/heic,image/heif" style="display: none;">
-              <div class="dropzone-body" id="dropzone-click-trigger">
-                <div class="dropzone-icon">
-                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                    <polyline points="21 15 16 10 5 21"></polyline>
-                  </svg>
-                </div>
-                <div class="dropzone-text">
-                  <span class="dropzone-title">Upload Payment Screenshot</span>
-                  <span class="dropzone-hint">JPG, PNG, WEBP, HEIC up to 10 MB</span>
-                </div>
-                <button type="button" class="btn-browse-file" id="btn-browse-file">SELECT IMAGE</button>
-              </div>
-            </div>
-
-            <!-- Live Screenshot Preview Card -->
-            <div class="screenshot-preview-card" id="screenshot-preview-card" style="display: none;">
-              <div class="preview-img-container">
-                <img src="" alt="Payment Screenshot Preview" id="screenshot-preview-img">
-              </div>
-              <div class="preview-info-box">
-                <span class="preview-file-name" id="screenshot-file-name">receipt.jpg</span>
-                <span class="preview-status-tag">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  Payment Proof Attached
-                </span>
-                <div class="preview-buttons-row">
-                  <button type="button" class="btn-preview-opt replace" id="btn-replace-screenshot">Replace</button>
-                  <button type="button" class="btn-preview-opt remove" id="btn-remove-screenshot">Remove</button>
-                </div>
-              </div>
-            </div>
-
-            <span class="field-error" id="err-screenshot"></span>
-          </div>
-
-          <!-- Page 2 Navigation Buttons -->
-          <div class="page-actions-split">
-            <button type="button" class="btn-secondary-action" id="btn-back-to-step-1">
-              <span>← Back to Address</span>
-            </button>
-            <button type="button" class="btn-primary-action btn-place-order" id="btn-goto-step-3"
-              aria-label="Place Order">
-              <span id="btn-p2-text">PLACE ORDER</span>
-              <span class="btn-spinner" id="btn-p2-spinner" style="display: none;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                  class="spin-icon">
-                  <line x1="12" y1="2" x2="12" y2="6"></line>
-                  <line x1="12" y1="18" x2="12" y2="22"></line>
-                  <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                  <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                  <line x1="2" y1="12" x2="6" y2="12"></line>
-                  <line x1="18" y1="12" x2="22" y2="12"></line>
+          <!-- Upload Dropzone -->
+          <div class="screenshot-dropzone" id="screenshot-dropzone" role="button" tabindex="0"
+            aria-label="Upload payment screenshot">
+            <input type="file" id="screenshot-input"
+              accept="image/*,image/jpeg,image/png,image/webp,image/heic,image/heif" style="display: none;">
+            <div class="dropzone-body" id="dropzone-click-trigger">
+              <div class="dropzone-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
                 </svg>
-                Placing Order...
-              </span>
-            </button>
+              </div>
+              <div class="dropzone-text">
+                <span class="dropzone-title">Attach your transaction screenshot</span>
+                <span class="dropzone-hint">Supports JPG, PNG, WEBP, HEIC up to 10 MB</span>
+              </div>
+              <button type="button" class="btn-browse-file" id="btn-browse-file">Choose Screenshot</button>
+            </div>
           </div>
 
+          <!-- Live Screenshot Preview Card -->
+          <div class="screenshot-preview-card" id="screenshot-preview-card" style="display: none;">
+            <div class="preview-img-container">
+              <img src="" alt="Payment Screenshot Preview" id="screenshot-preview-img">
+            </div>
+            <div class="preview-info-box">
+              <span class="preview-file-name" id="screenshot-file-name">receipt.jpg</span>
+              <span class="preview-status-tag">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Payment Proof Attached
+              </span>
+              <div class="preview-buttons-row">
+                <button type="button" class="btn-preview-opt replace" id="btn-replace-screenshot">Replace</button>
+                <button type="button" class="btn-preview-opt remove" id="btn-remove-screenshot">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <span class="field-error" id="err-screenshot"></span>
+        </div>
+
+        <!-- Page 2 Navigation Buttons -->
+        <div class="page-actions-split pay-actions-bar">
+          <button type="button" class="btn-secondary-action pay-btn-back" id="btn-back-to-step-1">
+            <span>← Back to Address</span>
+          </button>
+          <button type="button" class="btn-primary-action btn-place-order pay-btn-continue" id="btn-goto-step-3"
+            aria-label="Place Order">
+            <span id="btn-p2-text">PLACE ORDER</span>
+            <span class="btn-spinner" id="btn-p2-spinner" style="display: none;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                class="spin-icon">
+                <line x1="12" y1="2" x2="12" y2="6"></line>
+                <line x1="12" y1="18" x2="12" y2="22"></line>
+                <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+                <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+                <line x1="2" y1="12" x2="6" y2="12"></line>
+                <line x1="18" y1="12" x2="22" y2="12"></line>
+              </svg>
+              Placing Order...
+            </span>
+          </button>
         </div>
       </section>
 
-      <!-- ===================================================================
+<!-- ===================================================================
            PAGE 3 OF 4 — WHATSAPP ORDER SUBMISSION
            =================================================================== -->
       <section class="checkout-view" id="view-page-3" style="display: none;">
@@ -748,7 +862,7 @@
   <div class="checkout-toast-container" id="checkout-toast-container" aria-live="polite"></div>
 
   <!-- Checkout Script -->
-  <script src="/js/checkout.js?v=2.0"></script>
+  <script src="/js/checkout.js?v=3.0"></script>
 </body>
 
 </html>
