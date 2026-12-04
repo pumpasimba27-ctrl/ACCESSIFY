@@ -443,7 +443,7 @@
         e.preventDefault();
         goToStep(2);
       };
-      el.navBackText.textContent = '← Back to Payment';
+      el.navBackText.textContent = 'Back';
     } else if (step === 4) {
       el.navBackBtn.setAttribute('href', '/');
       el.navBackBtn.onclick = null;

@@ -2662,3 +2662,582 @@ body.payment-light-mode .pill-title {
     font-size: 0.7rem;
   }
 }
+
+
+/* ==========================================================================
+   UNIFIED LIGHT-THEME ACROSS ALL 4 CHECKOUT STEPS (STEPS 1, 2, 3, 4 & EMPTY)
+   ========================================================================== */
+:root {
+  --bg-black: #f4f5f7;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-subtle: #f8fafc;
+  --bg-input: #ffffff;
+  --border-subtle: #e6e8ec;
+  --border-strong: #d1d5db;
+  --border-focus: #111827;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --color-accent: #111827;
+  --color-green: #16a34a;
+  --color-green-dark: #15803d;
+  --color-error: #dc2626;
+  --color-warning: #92400e;
+  --color-warning-bg: #fffbeb;
+}
+
+html,
+body {
+  background-color: #f4f5f7;
+  color: #111827;
+}
+
+/* Shared Top Navbar & Progress Indicator */
+.checkout-navbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.checkout-nav-back {
+  color: #374151;
+}
+
+.checkout-nav-back:hover {
+  color: #111827;
+  background-color: #f3f4f6;
+}
+
+.checkout-brand-title {
+  color: #111827;
+}
+
+.checkout-secure-badge {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+  color: #4b5563;
+}
+
+.checkout-progress-wrapper {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.step-circle {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: #6b7280;
+}
+
+.progress-step-item.active .step-circle,
+.progress-step-item.completed .step-circle {
+  background: #111827;
+  color: #ffffff;
+  border-color: #111827;
+}
+
+.progress-line {
+  background: #e5e7eb;
+}
+
+.progress-line.completed {
+  background: #111827;
+}
+
+.mobile-step-pill {
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  color: #111827;
+}
+
+.pill-badge {
+  background: #111827;
+  color: #ffffff;
+}
+
+.pill-title {
+  color: #111827;
+}
+
+/* Shared Main Card, Typography & Badges (Steps 1, 3, 4 & Empty) */
+.checkout-card {
+  background: #ffffff;
+  border: 1px solid #e6e8ec;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+.step-indicator-badge {
+  color: #374151;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+}
+
+.card-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #111827;
+}
+
+.card-subtitle {
+  color: #6b7280;
+}
+
+.checkout-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 12px;
+}
+
+/* Step 1: Address Form Inputs & Controls */
+.form-label {
+  color: #374151;
+}
+
+.form-label .opt {
+  color: #6b7280;
+}
+
+.form-input,
+.form-select {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  color: #111827;
+}
+
+.form-input:focus,
+.form-select:focus {
+  border-color: #111827;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+}
+
+.form-input::placeholder {
+  color: #9ca3af;
+}
+
+.form-select {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+}
+
+.form-select option {
+  background: #ffffff;
+  color: #111827;
+}
+
+.input-with-prefix {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+}
+
+.input-with-prefix:focus-within {
+  border-color: #111827;
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+}
+
+.input-prefix {
+  background: #f8fafc;
+  color: #374151;
+  border-right: 1px solid #e5e7eb;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.confirm-address-card {
+  background: #f8fafc;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+}
+
+.confirm-address-card:has(.confirm-address-checkbox:checked) {
+  border-color: #111827;
+  background-color: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.confirm-address-checkbox {
+  accent-color: #111827;
+}
+
+.confirm-headline {
+  color: #111827;
+}
+
+.confirm-subline {
+  color: #4b5563;
+}
+
+.checkout-trust-row {
+  border-top: 1px solid #e5e7eb;
+}
+
+.trust-chip {
+  color: #4b5563;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+/* Primary & Secondary Action Buttons */
+.btn-primary-action {
+  background: #111827;
+  color: #ffffff;
+  border: 1px solid #111827;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.16);
+}
+
+.btn-primary-action:hover {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.btn-secondary-action {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+}
+
+.btn-secondary-action:hover {
+  background: #f9fafb;
+  border-color: #111827;
+  color: #111827;
+}
+
+/* Step 3: Send Order to WhatsApp Light Design */
+.wa-instruction-alert {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+}
+
+.wa-instruction-alert strong {
+  color: #92400e;
+}
+
+.wa-instruction-alert p {
+  color: #78350f;
+}
+
+.wa-dest-chip {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  color: #4b5563;
+}
+
+.wa-dest-chip strong {
+  color: #111827;
+}
+
+.wa-summary-box {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+}
+
+.wa-summary-header {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.summary-box-title {
+  color: #111827;
+}
+
+.summary-order-badge {
+  color: #111827;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.meta-label {
+  color: #6b7280;
+}
+
+.meta-val {
+  color: #111827;
+}
+
+.wa-items-section {
+  border-top: 1px solid #e5e7eb;
+}
+
+.wa-item-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.wa-item-img {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+}
+
+.wa-item-name {
+  color: #111827;
+}
+
+.wa-item-variant {
+  display: block;
+  font-size: 0.74rem;
+  color: #4b5563;
+}
+
+.wa-item-meta {
+  color: #4b5563;
+}
+
+.wa-item-meta strong {
+  color: #111827;
+}
+
+.wa-item-link {
+  color: #2563eb;
+}
+
+.wa-breakdown-table {
+  border-top: 1px solid #e5e7eb;
+}
+
+.breakdown-row {
+  color: #4b5563;
+}
+
+.breakdown-row.grand-total {
+  color: #111827;
+  border-top: 1px solid #d1d5db;
+}
+
+.wa-screenshot-section {
+  border-top: 1px solid #e5e7eb;
+}
+
+.wa-screenshot-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.wa-ss-thumb-wrap {
+  background: #f8fafc;
+  border-color: #e5e7eb;
+}
+
+.ss-attached-pill {
+  color: #15803d;
+}
+
+.ss-note {
+  color: #6b7280;
+}
+
+.btn-download-ss {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  color: #111827;
+  border-radius: 8px;
+}
+
+.btn-download-ss:hover {
+  background: #111827;
+  border-color: #111827;
+  color: #ffffff;
+}
+
+/* Prominent Black-Text-on-White WhatsApp Action Button */
+.btn-whatsapp-primary {
+  background: #ffffff;
+  color: #111827;
+  border: 2px solid #16a34a;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.14);
+}
+
+.btn-whatsapp-primary svg {
+  color: #16a34a;
+}
+
+.btn-whatsapp-primary:hover {
+  background: #f0fdf4;
+  border-color: #15803d;
+  color: #111827;
+}
+
+.wa-action-note {
+  color: #6b7280;
+}
+
+/* Step 4: Order Details & Confirmation Light Design */
+.confirmation-badge {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #15803d;
+}
+
+.order-id-display-pill {
+  background: #f8fafc;
+  border: 1px solid #d1d5db;
+}
+
+.pill-lbl {
+  color: #4b5563;
+}
+
+.pill-id {
+  color: #111827;
+}
+
+.verification-status-banner {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+}
+
+.status-title {
+  color: #92400e;
+}
+
+.status-sub {
+  color: #78350f;
+}
+
+.final-details-box {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+}
+
+.details-section {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.section-title {
+  color: #6b7280;
+}
+
+.d-label {
+  color: #6b7280;
+}
+
+.d-val {
+  color: #111827;
+}
+
+.final-item-row {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.final-item-thumb {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.final-item-title {
+  color: #111827;
+}
+
+.final-item-variant,
+.final-item-qty,
+.final-item-unit-price,
+.final-item-meta-row {
+  color: #4b5563;
+}
+
+.final-item-total-lbl {
+  color: #6b7280;
+}
+
+.final-item-price {
+  color: #111827;
+}
+
+.calc-line {
+  color: #4b5563;
+}
+
+.calc-line.total-line {
+  color: #111827;
+  border-top: 1px solid #d1d5db;
+}
+
+.calc-line.payment-mode-line {
+  color: #4b5563;
+}
+
+.wa-route-title {
+  color: #6b7280;
+}
+
+.wa-route-val {
+  color: #111827;
+}
+
+.btn-wa-reopen {
+  background: #ffffff;
+  color: #111827;
+  border: 1.5px solid #16a34a;
+  border-radius: 8px;
+}
+
+.btn-wa-reopen:hover {
+  background: #f0fdf4;
+}
+
+/* Empty Bag Card & Dark Toast */
+.empty-icon-wrap {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.empty-title {
+  font-family: var(--font-body);
+  color: #111827;
+}
+
+.empty-desc {
+  color: #6b7280;
+}
+
+.checkout-toast {
+  background: #111827;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+}
+
+/* Responsive Navbar Consistency across ALL 4 Steps */
+@media (max-width: 640px) {
+  .checkout-nav-inner {
+    padding: 0.72rem 0.75rem;
+    gap: 0.35rem;
+  }
+
+  .checkout-nav-back {
+    font-size: 0.74rem;
+    padding: 0.35rem 0.4rem;
+    min-width: 0;
+    white-space: nowrap;
+    gap: 0.25rem;
+  }
+
+  .checkout-brand-title {
+    font-size: 0.98rem;
+    letter-spacing: 0.14em;
+  }
+
+  .checkout-secure-badge {
+    padding: 0.35rem 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .checkout-secure-badge .secure-label {
+    display: none;
+  }
+}
