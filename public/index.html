@@ -37,7 +37,7 @@
   <meta http-equiv="Expires" content="0">
 
   <!-- Main Storefront Stylesheet -->
-  <link rel="stylesheet" href="/css/style.css?v=3.8">
+  <link rel="stylesheet" href="/css/style.css?v=5.0">
 </head>
 
 <body>
@@ -414,6 +414,9 @@
 
       <!-- Filter Controls & Sort -->
       <div class="catalog-controls">
+        <button type="button" class="catalog-back-all-btn" id="catalog-back-all-btn" style="display: none;">
+          ← ALL COLLECTIONS
+        </button>
         <div class="catalog-meta" style="margin-left: auto;">
           <span class="catalog-count" id="catalog-count">LOADING PIECES...</span>
           <select id="sort-select" class="sort-select" aria-label="Sort Catalog">
@@ -424,9 +427,14 @@
           </select>
         </div>
       </div>
+    </div>
 
-      <!-- Product Grid Container (3:4 Ratio, Genrage Card Design) -->
-      <div class="products-grid" id="products-grid">
+    <!-- All Collections Per-Category Horizontal Carousels (Default "All" View) -->
+    <div class="collections-sections-wrap" id="collections-sections-wrap"></div>
+
+    <div class="container">
+      <!-- Dedicated Category / Search Product Grid Container -->
+      <div class="products-grid" id="products-grid" style="display: none;">
         <!-- Initial fast skeleton placeholders for instant perceived speed -->
         <div class="product-card skeleton-card" aria-hidden="true">
           <div class="skeleton-figure skeleton-shimmer"></div>
@@ -697,6 +705,7 @@
             <a href="https://wa.me/917012400815" class="footer-link">WhatsApp: +91 7012400815</a>
             <a href="#catalog" class="footer-link">Pan-India Express Delivery</a>
             <a href="#catalog" class="footer-link">Care Guide & 316L Specs</a>
+            <a href="/policies" class="footer-link">Policies</a>
             <a href="/admin" class="footer-link" style="color: #666; font-size: 0.75rem;">Staff Admin Portal</a>
           </div>
         </div>
@@ -738,23 +747,52 @@
       <div class="pdp-content-grid">
         <!-- PDP Image Gallery -->
         <div class="pdp-gallery">
-          <div class="pdp-main-img-box">
+          <div class="pdp-main-img-box" id="pdp-main-img-box">
             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E"
               alt="" id="pdp-main-img" loading="eager" decoding="async">
+          </div>
+          <div class="pdp-gallery-meta-bar">
+            <button type="button" class="pdp-img-counter-pill" id="pdp-img-counter" aria-label="Next product image">1 / 1</button>
+            <div class="pdp-tags-pills" id="pdp-tags-pills"></div>
           </div>
           <div class="pdp-thumbs" id="pdp-thumbs"></div>
         </div>
 
         <!-- PDP Info Column -->
         <div class="pdp-info">
-          <div class="pdp-category" id="pdp-category"></div>
-          <h1 class="pdp-title" id="pdp-title"></h1>
+          <button type="button" class="pdp-category" id="pdp-category"></button>
 
-          <!-- Price Box -->
-          <div class="pdp-pricing-box">
-            <span class="pdp-price" id="pdp-price"></span>
-            <span class="pdp-mrp" id="pdp-mrp"></span>
-            <span class="pdp-discount-pill" id="pdp-discount"></span>
+          <div class="pdp-header-split">
+            <h1 class="pdp-title" id="pdp-title"></h1>
+
+            <!-- Right-Aligned Price Area -->
+            <div class="pdp-pricing-box">
+              <span class="pdp-price" id="pdp-price"></span>
+              <div class="pdp-price-subrow" id="pdp-price-subrow">
+                <span class="pdp-mrp" id="pdp-mrp"></span>
+                <span class="pdp-discount-pill" id="pdp-discount"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Variants (shown when product has selectable options) -->
+          <div class="pdp-variants-box" id="pdp-variants-box">
+            <div class="pdp-variants-title">Select size / option</div>
+            <div class="pdp-variants-list" id="pdp-variants-list"></div>
+          </div>
+
+          <!-- Core Pill Purchase Buttons (Exact Reference Order) -->
+          <div class="pdp-order-action">
+            <a href="https://wa.me/917012400815" target="_blank" rel="noopener noreferrer" id="pdp-whatsapp-btn"
+              class="pdp-pill-btn pdp-pill-outline">
+              Order on WhatsApp
+            </a>
+            <button type="button" class="pdp-pill-btn pdp-pill-solid pdp-add-cart-btn" id="pdp-add-cart-btn">
+              Add to bag
+            </button>
+            <button type="button" class="pdp-pill-btn pdp-pill-outline pdp-buy-now-btn" id="pdp-buy-now-btn">
+              Buy it now
+            </button>
           </div>
 
           <!-- Stock Status -->
@@ -762,36 +800,6 @@
 
           <!-- Description -->
           <p class="pdp-desc" id="pdp-desc"></p>
-
-          <!-- Variants -->
-          <div class="pdp-variants-box" id="pdp-variants-box">
-            <div class="pdp-variants-title">SELECT OPTION / SIZE</div>
-            <div class="pdp-variants-list" id="pdp-variants-list"></div>
-          </div>
-
-          <!-- Core Cart & Buy Actions -->
-          <div class="pdp-order-action">
-            <button type="button" class="btn btn-primary btn-full pdp-add-cart-btn" id="pdp-add-cart-btn"
-              style="min-height: 52px; font-size: 0.875rem; letter-spacing: 0.15em;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                style="margin-right: 8px;">
-                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <path d="M16 10a4 4 0 0 1-8 0" />
-              </svg>
-              ADD TO BAG
-            </button>
-            <button type="button" class="btn btn-silver btn-full pdp-buy-now-btn" id="pdp-buy-now-btn"
-              style="min-height: 52px; font-size: 0.875rem; letter-spacing: 0.15em; margin-top: 0.6rem;">
-              BUY NOW →
-            </button>
-            <div style="text-align: center; margin-top: 0.75rem;">
-              <a href="https://wa.me/917012400815" target="_blank" rel="noopener noreferrer" id="pdp-whatsapp-btn"
-                style="font-size: 0.75rem; color: #71717a; text-decoration: underline; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 0.35rem;">
-                Questions? Direct WhatsApp enquiry
-              </a>
-            </div>
-          </div>
 
           <!-- Feature Highlights Box -->
           <div class="pdp-highlights">
@@ -929,7 +937,7 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Storefront Engine Script -->
-  <script src="/js/app.js?v=3.7"></script>
+  <script src="/js/app.js?v=4.4"></script>
 
   <!-- Global Header Category Helper -->
   <script>
