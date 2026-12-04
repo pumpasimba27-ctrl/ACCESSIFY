@@ -27,7 +27,7 @@
     rel="stylesheet">
 
   <!-- Checkout Stylesheet -->
-  <link rel="stylesheet" href="/css/checkout.css?v=4.0">
+  <link rel="stylesheet" href="/css/checkout.css?v=4.2">
 </head>
 
 <body>
@@ -443,43 +443,40 @@
 
           <!-- Horizontally Arranged Supported UPI App Cards -->
           <div class="pay-upi-apps-row">
-            <a href="#" class="pay-upi-app-tile tile-phonepe" data-upi-app-link aria-label="Pay via PhonePe">
+            <!-- PhonePe -->
+            <a href="#" class="pay-upi-app-tile tile-phonepe" data-upi-app-link data-upi-app="phonepe" aria-label="Pay via PhonePe">
               <span class="upi-app-circle circle-phonepe" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                  <path d="M7.5 6.8h9.2v2.1H14v8.6h-2.2v-2.6c-.4.12-.85.18-1.35.18-1.85 0-3.15-1.15-3.15-3.1V8.9H6.2V6.8h1.3zm2.1 2.1v2.9c0 .95.55 1.48 1.38 1.48.32 0 .6-.06.82-.16V8.9H9.6z" fill="#ffffff"/>
-                  <path d="M12.2 4.3c1.05 0 2.02.45 2.7 1.28l-1.42 1.2c-.35-.44-.8-.66-1.3-.66-.48 0-.9.18-1.22.52L9.65 5.42C10.32 4.7 11.2 4.3 12.2 4.3z" fill="#ffffff"/>
-                </svg>
+                <img src="/assets/images/phonepe-logo.png" alt="PhonePe" class="upi-app-logo-img is-round-fill" width="44" height="44" decoding="async">
               </span>
               <span class="upi-app-name">PhonePe</span>
             </a>
 
-            <a href="#" class="pay-upi-app-tile tile-gpay" data-upi-app-link aria-label="Pay via Google Pay">
+            <!-- Google Pay -->
+            <a href="#" class="pay-upi-app-tile tile-gpay" data-upi-app-link data-upi-app="gpay" aria-label="Pay via Google Pay">
               <span class="upi-app-circle circle-white" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                  <path d="M21.35 11.1H12v3.73h5.35c-.46 2.38-2.61 3.74-5.35 3.74a6.27 6.27 0 0 1 0-12.54c1.59 0 3.01.59 4.1 1.56l2.77-2.77A10.17 10.17 0 0 0 12 2a10 10 0 1 0 10 10c0-.66-.07-1.29-.19-1.9z" fill="#4285F4"/>
-                  <path d="M3.15 7.35l3.11 2.28A6.27 6.27 0 0 1 12 5.73c1.59 0 3.01.59 4.1 1.56l2.77-2.77A10.17 10.17 0 0 0 12 2a9.98 9.98 0 0 0-8.85 5.35z" fill="#EA4335"/>
-                  <path d="M12 22a9.93 9.93 0 0 0 6.72-2.6l-3.1-2.61c-.9.61-2.06.98-3.62.98-2.72 0-5.04-1.83-5.87-4.3l-3.16 2.44A9.99 9.99 0 0 0 12 22z" fill="#34A853"/>
-                  <path d="M21.81 10.1H12v3.73h5.35a5.4 5.4 0 0 1-1.73 2.96l3.1 2.61C20.54 17.71 22 15.17 22 12c0-.66-.07-1.29-.19-1.9z" fill="#FBBC05"/>
-                </svg>
+                <img src="/assets/images/gpay-logo.png" alt="Google Pay" class="upi-app-logo-img is-gpay-fit" width="44" height="44" decoding="async">
               </span>
               <span class="upi-app-name">G Pay</span>
             </a>
 
-            <a href="#" class="pay-upi-app-tile tile-paytm" data-upi-app-link aria-label="Pay via Paytm">
+            <!-- Paytm UPI -->
+            <a href="#" class="pay-upi-app-tile tile-paytm" data-upi-app-link data-upi-app="paytm" aria-label="Pay via Paytm">
               <span class="upi-app-circle circle-white" aria-hidden="true">
-                <span class="paytm-badge">
-                  <span class="paytm-top">paytm</span>
-                  <span class="paytm-sub">UPI</span>
-                </span>
+                <svg width="34" height="22" viewBox="0 0 64 40" fill="none">
+                  <text x="32" y="17" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="13.5" fill="#002970">pay<tspan fill="#00BAF2">tm</tspan></text>
+                  <line x1="16" y1="22" x2="48" y2="22" stroke="#E5E7EB" stroke-width="1"/>
+                  <text x="32" y="34" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="10.5" letter-spacing="0.8" fill="#002970">UPI</text>
+                </svg>
               </span>
               <span class="upi-app-name">Paytm</span>
             </a>
 
-            <a href="#" class="pay-upi-app-tile tile-other" data-upi-app-link aria-label="Pay via Other UPI App">
-              <span class="upi-app-circle circle-other" aria-hidden="true">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            <!-- Other UPI / BHIM -->
+            <a href="#" class="pay-upi-app-tile tile-other" data-upi-app-link data-upi-app="other" aria-label="Pay via Other UPI App">
+              <span class="upi-app-circle circle-white" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+                  <path d="M9 7L20 16L9 25V7Z" fill="#FF7722"/>
+                  <path d="M15 7L26 16L15 25V20.5L20.5 16L15 11.5V7Z" fill="#138808"/>
                 </svg>
               </span>
               <span class="upi-app-name">Other UPI</span>
@@ -862,7 +859,7 @@
   <div class="checkout-toast-container" id="checkout-toast-container" aria-live="polite"></div>
 
   <!-- Checkout Script -->
-  <script src="/js/checkout.js?v=4.0"></script>
+  <script src="/js/checkout.js?v=4.2"></script>
 </body>
 
 </html>

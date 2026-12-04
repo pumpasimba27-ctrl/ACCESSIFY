@@ -599,13 +599,22 @@
       };
     }
 
-    // Mobile UPI Intent Deep Link (NPCI specification with unencoded '@' in pa for banking apps)
-    const upiUrl = `upi://pay?pa=${OFFICIAL_UPI_ID}&pn=${encodeURIComponent(OFFICIAL_ACCOUNT_NAME)}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent('ACCESSIFY Order')}`;
+    // Mobile UPI Intent Deep Links (NPCI specification with unencoded '@' in pa for banking apps)
+    const upiQuery = `pa=${OFFICIAL_UPI_ID}&pn=${encodeURIComponent(OFFICIAL_ACCOUNT_NAME)}&am=${grandTotal.toFixed(2)}&cu=INR&tn=${encodeURIComponent('ACCESSIFY Order')}`;
+    const upiAppUrls = {
+      phonepe: `phonepe://pay?${upiQuery}`,
+      gpay: `tez://upi/pay?${upiQuery}`,
+      paytm: `paytmmp://pay?${upiQuery}`,
+      other: `upi://pay?${upiQuery}`
+    };
     if (el.btnUpiIntent) {
-      el.btnUpiIntent.setAttribute('href', upiUrl);
+      el.btnUpiIntent.setAttribute('href', upiAppUrls.other);
+      el.btnUpiIntent.dataset.fallbackUpi = upiAppUrls.other;
     }
     document.querySelectorAll('[data-upi-app-link]').forEach(link => {
-      link.setAttribute('href', upiUrl);
+      const appKey = link.getAttribute('data-upi-app') || 'other';
+      link.setAttribute('href', upiAppUrls[appKey] || upiAppUrls.other);
+      link.dataset.fallbackUpi = upiAppUrls.other;
     });
   }
 
@@ -1116,6 +1125,38 @@
         el.p2SummaryToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
       });
     }
+
+    // Graceful UPI app deep-link launch & fallback guidance
+    document.querySelectorAll('[data-upi-app-link], #btn-upi-intent').forEach(link => {
+      link.addEventListener('click', () => {
+        const appKey = link.getAttribute('data-upi-app') || 'other';
+        const fallbackUpi = link.dataset.fallbackUpi || '';
+        const isMobile = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+        let appOpened = false;
+
+        const markOpened = () => {
+          if (document.hidden) appOpened = true;
+        };
+        const onBlur = () => { appOpened = true; };
+        document.addEventListener('visibilitychange', markOpened);
+        window.addEventListener('blur', onBlur);
+
+        setTimeout(() => {
+          document.removeEventListener('visibilitychange', markOpened);
+          window.removeEventListener('blur', onBlur);
+          if (appOpened) return;
+
+          if (isMobile && appKey !== 'other' && fallbackUpi) {
+            window.location.href = fallbackUpi;
+            showToast('Selected app unavailable — opening UPI app chooser.');
+          } else {
+            showToast('Scan the QR code below or copy renjudinob@okaxis to pay, then upload screenshot.');
+            const qrCard = document.querySelector('.upi-qr-display-card');
+            if (qrCard) qrCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 1200);
+      });
+    });
 
     // Page 2: Continue to WhatsApp Order Button
     if (el.btnGotoStep3) {
